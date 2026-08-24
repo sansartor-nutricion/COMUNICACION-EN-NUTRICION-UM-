@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diario de observación alimentaria · Comunicación Nutricional · UM</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f8fafc;font-family:'Segoe UI',system-ui,sans-serif;color:#1a1f2e;min-height:100vh}
+.page{max-width:700px;margin:0 auto;padding:24px 20px 60px}
+.header{background:#1B3A5C;border-radius:12px;padding:20px 24px;margin-bottom:24px}
+.header h1{font-size:22px;font-weight:700;color:#fff;margin-bottom:4px}
+.header p{font-size:12px;color:#99aacc}
+.meta-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11px;font-weight:600;color:#2E7D7A;letter-spacing:.05em;text-transform:uppercase;margin-bottom:5px}
+.field input[type=text],.field textarea{width:100%;border:1px solid #d1d5db;border-radius:8px;padding:8px 11px;font-size:13px;font-family:inherit;color:#1a1f2e;background:#fff;resize:vertical}
+.field input[type=text]:focus,.field textarea:focus{outline:none;border-color:#2E7D7A}
+.field .helper{font-size:11px;color:#9ca3af;margin-top:3px}
+.meal-block{background:#fff;border:1px solid #e5e7eb;border-radius:12px;margin-bottom:14px;overflow:hidden}
+.meal-head{display:flex;align-items:center;justify-content:space-between;padding:11px 16px;border-bottom:1px solid #e5e7eb;cursor:pointer;user-select:none}
+.meal-head:hover{background:#f9fafb}
+.meal-title{font-size:14px;font-weight:600;color:#1a1f2e;display:flex;align-items:center;gap:8px}
+.meal-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.meal-time{font-size:12px;color:#9ca3af}
+.meal-chev{font-size:12px;color:#9ca3af;transition:transform .2s}
+.meal-chev.open{transform:rotate(180deg)}
+.meal-body{padding:14px 16px;display:none}
+.meal-body.open{display:block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pill-label{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.pill{font-size:12px;padding:5px 12px;border-radius:20px;border:1px solid #d1d5db;background:#f9fafb;color:#6b7280;cursor:pointer;transition:all .12s;user-select:none}
+.pill.on-H{background:#dbeafe;border-color:#3b82f6;color:#1e40af;font-weight:600}
+.pill.on-D{background:#dcfce7;border-color:#22c55e;color:#166534;font-weight:600}
+.pill.on-E{background:#ede9fe;border-color:#8b5cf6;color:#4c1d95;font-weight:600}
+.pill.on-R{background:#fef3c7;border-color:#f59e0b;color:#92400e;font-weight:600}
+.pill.on-F{background:#dbeafe;border-color:#3b82f6;color:#1e40af;font-weight:600}
+.pill.on-C{background:#dcfce7;border-color:#22c55e;color:#166534;font-weight:600}
+.pill.on-S{background:#ede9fe;border-color:#8b5cf6;color:#4c1d95;font-weight:600}
+.pill.on-K{background:#fce7f3;border-color:#ec4899;color:#9d174d;font-weight:600}
+.divider{border:none;border-top:1px solid #e5e7eb;margin:10px 0}
+.reflex-block{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:16px;margin-bottom:16px}
+.reflex-block h3{font-size:14px;font-weight:600;margin-bottom:12px;color:#1B3A5C}
+.dorso{background:#E8F4F3;border:1px solid #2E7D7A;border-radius:12px;padding:16px;margin-bottom:24px}
+.dorso label{color:#1B3A5C}
+.gen-btn{width:100%;padding:14px;background:#2E7D7A;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:opacity .15s}
+.gen-btn:hover{opacity:.9}
+.gen-btn:active{opacity:.75}
+.gen-btn:disabled{opacity:.5;cursor:not-allowed}
+.status{text-align:center;font-size:12px;color:#6b7280;margin-top:10px;min-height:18px}
+.intro-note{font-size:13px;color:#4A5568;line-height:1.6;margin-bottom:20px;padding:12px 14px;background:#E8F4F3;border-left:3px solid #2E7D7A;border-radius:0 8px 8px 0}
+@media(max-width:500px){.grid2{grid-template-columns:1fr}.meta-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="header">
+  <h1>Diario de observación alimentaria</h1>
+  <p>4.° año · Prof. Sandra Sartor · Comunicación Nutricional — Universidad de Mendoza</p>
+</div>
+
+<div class="intro-note">
+  Registrá un día completo sin cambiar nada. No contamos calorías — observamos patrones. Completá lo que puedas; no hay respuestas incorrectas.
+</div>
+
+<div class="meta-row">
+  <div class="field"><label>Fecha del registro</label><input type="text" id="fecha" placeholder="ej: lunes 14 de julio"></div>
+  <div class="field"><label>Nombre (opcional)</label><input type="text" id="nombre" placeholder="Para uso personal"></div>
+</div>
+<div class="field"><label>Tu relación con la comida hoy — tres palabras</label><input type="text" id="relacion" placeholder="ej: automática, conflictiva, placentera..."></div>
+
+<!-- DESAYUNO -->
+<div class="meal-block" id="m-D">
+  <div class="meal-head" onclick="tog('D')">
+    <div class="meal-title"><span class="meal-dot" style="background:#2E7D7A"></span>Desayuno</div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <input type="text" id="D_hora" placeholder="Horario" onclick="event.stopPropagation()" style="width:90px;border:1px solid #d1d5db;border-radius:6px;padding:4px 8px;font-size:12px;color:#374151">
+      <span class="meal-chev open" id="chev-D">▼</span>
+    </div>
+  </div>
+  <div class="meal-body open" id="body-D">
+    <div class="grid2">
+      <div class="field"><label>Contexto</label><input type="text" id="D_ctx" placeholder="¿Dónde? ¿Con quién?"></div>
+      <div class="field"><label>¿Qué sentías antes?</label><input type="text" id="D_antes" placeholder="Estado emocional, hambre..."></div>
+    </div>
+    <div class="field"><label>¿Qué comiste?</label><textarea id="D_que" rows="2" placeholder="Sin juzgarlo..."></textarea></div>
+    <div class="field"><label>Contexto comunicacional</label><input type="text" id="D_comm" placeholder="¿Hubo conversación, pantallas, silencio? ¿Cómo influyó?"></div>
+    <div class="pill-label" style="color:#2E7D7A">Tipo de hambre</div>
+    <div class="pills" id="pills-D">
+      <span class="pill" data-t="H">Homeostática</span>
+      <span class="pill" data-t="D">Hedónica</span>
+      <span class="pill" data-t="E">Emocional</span>
+      <span class="pill" data-t="R">Reactiva / externa</span>
+      <span class="pill" data-t="H">No lo sé</span>
+    </div>
+    <div class="pill-label" style="color:#166534">Saciedad</div>
+    <div class="pills" id="sac-D">
+      <span class="pill" data-t="F">Fisiológica</span>
+      <span class="pill" data-t="C">Cognitiva</span>
+      <span class="pill" data-t="S">No llegué a saciarme</span>
+      <span class="pill" data-t="S">Comí de más</span>
+    </div>
+    <div class="field"><label>¿Cómo te sentiste después?</label><textarea id="D_desp" rows="2" placeholder="Físico, emocional, mental..."></textarea></div>
+  </div>
+</div>
+
+<!-- ALMUERZO -->
+<div class="meal-block" id="m-A">
+  <div class="meal-head" onclick="tog('A')">
+    <div class="meal-title"><span class="meal-dot" style="background:#0F6E56"></span>Almuerzo</div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <input type="text" id="A_hora" placeholder="Horario" onclick="event.stopPropagation()" style="width:90px;border:1px solid #d1d5db;border-radius:6px;padding:4px 8px;font-size:12px;color:#374151">
+      <span class="meal-chev" id="chev-A">▼</span>
+    </div>
+  </div>
+  <div class="meal-body" id="body-A">
+    <div class="grid2">
+      <div class="field"><label>Contexto</label><input type="text" id="A_ctx" placeholder="¿Dónde? ¿Con quién?"></div>
+      <div class="field"><label>¿Qué sentías antes?</label><input type="text" id="A_antes" placeholder=""></div>
+    </div>
+    <div class="field"><label>¿Qué comiste?</label><textarea id="A_que" rows="2" placeholder=""></textarea></div>
+    <div class="field"><label>Contexto comunicacional</label><input type="text" id="A_comm" placeholder="¿Hubo conversación, pantallas, silencio? ¿Cómo influyó?"></div>
+    <div class="pill-label" style="color:#2E7D7A">Tipo de hambre</div>
+    <div class="pills" id="pills-A">
+      <span class="pill" data-t="H">Homeostática</span>
+      <span class="pill" data-t="D">Hedónica</span>
+      <span class="pill" data-t="E">Emocional</span>
+      <span class="pill" data-t="R">Reactiva / externa</span>
+      <span class="pill" data-t="H">No lo sé</span>
+    </div>
+    <div class="pill-label" style="color:#166534">Saciedad</div>
+    <div class="pills" id="sac-A">
+      <span class="pill" data-t="F">Fisiológica</span>
+      <span class="pill" data-t="C">Cognitiva</span>
+      <span class="pill" data-t="S">No llegué a saciarme</span>
+      <span class="pill" data-t="S">Comí de más</span>
+    </div>
+    <div class="field"><label>¿Cómo te sentiste después?</label><textarea id="A_desp" rows="2" placeholder=""></textarea></div>
+  </div>
+</div>
+
+<!-- COLACIONES -->
+<div class="meal-block" id="m-C">
+  <div class="meal-head" onclick="tog('C')">
+    <div class="meal-title"><span class="meal-dot" style="background:#D4841A"></span>Colaciones / snacks</div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <input type="text" id="C_hora" placeholder="Horario" onclick="event.stopPropagation()" style="width:90px;border:1px solid #d1d5db;border-radius:6px;padding:4px 8px;font-size:12px;color:#374151">
+      <span class="meal-chev" id="chev-C">▼</span>
+    </div>
+  </div>
+  <div class="meal-body" id="body-C">
+    <div class="field"><label>Contexto</label><input type="text" id="C_ctx" placeholder="¿Dónde? ¿Con quién? ¿Estabas sola?"></div>
+    <div class="field"><label>¿Qué comiste?</label><textarea id="C_que" rows="2" placeholder="Incluí todo, aunque sea pequeño"></textarea></div>
+    <div class="field"><label>Contexto comunicacional</label><input type="text" id="C_comm" placeholder="¿Hubo conversación, pantallas, silencio? ¿Cómo influyó?"></div>
+    <div class="pill-label" style="color:#2E7D7A">Tipo de hambre</div>
+    <div class="pills" id="pills-C">
+      <span class="pill" data-t="H">Homeostática</span>
+      <span class="pill" data-t="D">Hedónica</span>
+      <span class="pill" data-t="E">Emocional</span>
+      <span class="pill" data-t="R">Reactiva / externa</span>
+      <span class="pill" data-t="H">No lo sé</span>
+    </div>
+    <div class="field"><label>¿Cómo te sentiste después?</label><textarea id="C_desp" rows="2" placeholder=""></textarea></div>
+  </div>
+</div>
+
+<!-- CENA -->
+<div class="meal-block" id="m-CE">
+  <div class="meal-head" onclick="tog('CE')">
+    <div class="meal-title"><span class="meal-dot" style="background:#7B2D8B"></span>Cena</div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <input type="text" id="CE_hora" placeholder="Horario" onclick="event.stopPropagation()" style="width:90px;border:1px solid #d1d5db;border-radius:6px;padding:4px 8px;font-size:12px;color:#374151">
+      <span class="meal-chev" id="chev-CE">▼</span>
+    </div>
+  </div>
+  <div class="meal-body" id="body-CE">
+    <div class="grid2">
+      <div class="field"><label>Contexto</label><input type="text" id="CE_ctx" placeholder="¿Dónde? ¿Con quién?"></div>
+      <div class="field"><label>¿Qué sentías antes?</label><input type="text" id="CE_antes" placeholder=""></div>
+    </div>
+    <div class="field"><label>¿Qué comiste?</label><textarea id="CE_que" rows="2" placeholder=""></textarea></div>
+    <div class="field"><label>Contexto comunicacional</label><input type="text" id="CE_comm" placeholder="¿Hubo conversación, pantallas, silencio? ¿Cómo influyó?"></div>
+    <div class="pill-label" style="color:#2E7D7A">Tipo de hambre</div>
+    <div class="pills" id="pills-CE">
+      <span class="pill" data-t="H">Homeostática</span>
+      <span class="pill" data-t="D">Hedónica</span>
+      <span class="pill" data-t="E">Emocional</span>
+      <span class="pill" data-t="R">Reactiva / externa</span>
+      <span class="pill" data-t="H">No lo sé</span>
+    </div>
+    <div class="pill-label" style="color:#166534">Saciedad</div>
+    <div class="pills" id="sac-CE">
+      <span class="pill" data-t="F">Fisiológica</span>
+      <span class="pill" data-t="C">Cognitiva</span>
+      <span class="pill" data-t="S">No llegué a saciarme</span>
+      <span class="pill" data-t="S">Comí de más</span>
+    </div>
+    <div class="field"><label>¿Cómo te sentiste después?</label><textarea id="CE_desp" rows="2" placeholder=""></textarea></div>
+  </div>
+</div>
+
+<!-- REFLEXION -->
+<div class="reflex-block">
+  <h3>Reflexión al final del día</h3>
+  <div class="field"><label>¿Comiste "porque estaba ahí" o "para no pensar"?</label><textarea id="r1" rows="2" placeholder="Describilo sin juzgarlo..."></textarea></div>
+  <div class="field"><label>¿Hubo algún momento en que sentiste hambre real y no comiste?</label><textarea id="r2" rows="2" placeholder="¿Por qué?"></textarea></div>
+  <div class="field"><label>¿En qué comida el entorno (personas, pantallas, conversación) influyó más en lo que o cuánto comiste?</label><textarea id="r3" rows="2" placeholder="Describilo..."></textarea></div>
+  <div class="pill-label" style="color:#2E7D7A">¿Con qué tipo de hambre predominó tu día?</div>
+  <div class="pills" id="pills-R">
+    <span class="pill" data-t="H">Homeostática</span>
+    <span class="pill" data-t="D">Hedónica</span>
+    <span class="pill" data-t="E">Emocional</span>
+    <span class="pill" data-t="R">Reactiva / externa</span>
+    <span class="pill" data-t="K">Mezcla de varias</span>
+  </div>
+</div>
+
+<!-- DORSO — adaptado a UM -->
+<div class="dorso">
+  <div class="field" style="margin-bottom:0">
+    <label>Para llevar al taller — Bloque 2</label>
+    <input type="text" id="cuerpo" placeholder="Tres palabras que describen tu relación con tu cuerpo...">
+    <div class="helper">Esta respuesta se trabaja en el cierre del Bloque 2, cuando conectamos tu registro con los perfiles de conducta alimentaria.</div>
+  </div>
+</div>
+
+<button class="gen-btn" id="genbtn" onclick="generarPDF()">
+  ↓ Generar y descargar PDF
+</button>
+<div class="status" id="status"></div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+function tog(id){
+  var b=document.getElementById('body-'+id);
+  var c=document.getElementById('chev-'+id);
+  var open=b.classList.contains('open');
+  b.classList.toggle('open',!open);
+  c.classList.toggle('open',!open);
+}
+
+document.querySelectorAll('.pill').forEach(function(p){
+  p.addEventListener('click',function(){
+    var t=this.dataset.t;
+    var cls='on-'+t;
+    if(this.classList.contains(cls)){this.classList.remove(cls);}
+    else{this.classList.add(cls);}
+  });
+});
+
+function v(id){var el=document.getElementById(id);return el?el.value.trim():'';}
+
+function getPills(containerId){
+  var sel=[];
+  var container=document.getElementById(containerId);
+  if(!container)return'--';
+  container.querySelectorAll('.pill[class*="on-"]').forEach(function(p){
+    sel.push(p.textContent.trim());
+  });
+  return sel.length?sel.join(', '):'--';
+}
+
+function generarPDF(){
+  var btn=document.getElementById('genbtn');
+  var st=document.getElementById('status');
+  btn.disabled=true;
+  btn.textContent='Generando...';
+  st.textContent='';
+
+  try{
+    var jsPDF=window.jspdf.jsPDF;
+    var doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+    var PW=210, M=18, CW=PW-M*2;
+    var y=M;
+
+    // Colors — UM palette
+    var DARK='#1B3A5C';
+    var ACC='#2E7D7A';
+    var GREEN='#166534';
+    var AMB='#92400e';
+    var AMB_BG='#E8F4F3';
+    var AMB_BD='#2E7D7A';
+    var LAV='#7B2D8B';
+    var MUT='#6b7280';
+    var WHITE='#ffffff';
+
+    function setFont(bold,size,color){
+      doc.setFont('helvetica', bold?'bold':'normal');
+      doc.setFontSize(size||10);
+      doc.setTextColor(color||DARK);
+    }
+
+    function rule(ry,color){
+      doc.setDrawColor(color||'#e5e7eb');
+      doc.setLineWidth(0.3);
+      doc.line(M,ry,PW-M,ry);
+    }
+
+    function checkPage(need){
+      if(y+need>282){doc.addPage();y=M;}
+    }
+
+    function addLabel(text, color){
+      checkPage(8);
+      setFont(true,7.5,color||ACC);
+      doc.text(text.toUpperCase(),M,y);
+      y+=5;
+    }
+
+    function addBody(text, color, maxW){
+      if(!text||text==='--'){
+        setFont(false,9.5,MUT);
+        doc.text('--',M,y);
+        y+=5;
+        return;
+      }
+      setFont(false,10,color||DARK);
+      var lines=doc.splitTextToSize(text,maxW||CW);
+      checkPage(lines.length*5+2);
+      doc.text(lines,M,y);
+      y+=lines.length*5+2;
+    }
+
+    function addPills(text, color){
+      if(!text||text==='--')return;
+      setFont(false,9,color||ACC);
+      var lines=doc.splitTextToSize(text,CW);
+      checkPage(lines.length*4.5+2);
+      doc.text(lines,M,y);
+      y+=lines.length*4.5+2;
+    }
+
+    function mealSection(title, accentColor, hora, ctx, que, antes, comm, pillH, sacLabel, pillS, desp){
+      checkPage(50);
+      // Colored left bar
+      doc.setFillColor(accentColor);
+      doc.rect(M,y,2,6,'F');
+      setFont(true,11.5,DARK);
+      doc.text(title,M+4,y+4.5);
+      if(hora){
+        setFont(false,9,MUT);
+        doc.text(hora,PW-M-doc.getTextWidth(hora),y+4.5);
+      }
+      y+=9;
+      rule(y,'#e5e7eb'); y+=4;
+
+      if(ctx){
+        addLabel('Contexto',ACC);
+        addBody(ctx);
+      }
+      addLabel('Que comiste',ACC);
+      addBody(que);
+      if(antes){
+        addLabel('Que sentias antes',ACC);
+        addBody(antes);
+      }
+      if(comm){
+        addLabel('Contexto comunicacional',ACC);
+        addBody(comm);
+      }
+      addLabel('Tipo de hambre',ACC);
+      addPills(pillH,ACC);
+      if(sacLabel&&pillS){
+        addLabel(sacLabel,GREEN);
+        addPills(pillS,GREEN);
+      }
+      addLabel('Como te sentiste despues',ACC);
+      addBody(desp);
+      y+=2;
+      rule(y,'#d1d5db'); y+=5;
+    }
+
+    // ── HEADER ──
+    doc.setFillColor(DARK);
+    doc.rect(0,0,PW,28,'F');
+    setFont(true,17,WHITE);
+    doc.text('Diario de observacion alimentaria',M,12);
+    setFont(false,8,'#99aacc');
+    doc.text('4. año  |  Comunicacion Nutricional  |  Universidad de Mendoza  |  Prof. Sandra Sartor',M,20);
+    y=34;
+
+    // META
+    setFont(true,7.5,ACC);
+    doc.text('FECHA',M,y);
+    doc.text('NOMBRE',M+80,y);
+    y+=4;
+    setFont(false,10,DARK);
+    doc.text((v('fecha')||'--'),M,y);
+    doc.text((v('nombre')||'--'),M+80,y);
+    y+=7;
+
+    addLabel('Tu relacion con la comida hoy - tres palabras');
+    addBody(v('relacion'));
+    y+=2; rule(y); y+=5;
+
+    // Intro
+    setFont(false,9,MUT);
+    var intro='Registra un dia completo sin cambiar nada. No contamos calorias - observamos patrones.';
+    doc.text(doc.splitTextToSize(intro,CW),M,y);
+    y+=10;
+
+    // MEALS
+    mealSection('Desayuno', ACC,
+      v('D_hora'), v('D_ctx'), v('D_que'), v('D_antes'), v('D_comm'),
+      getPills('pills-D'), 'Saciedad', getPills('sac-D'), v('D_desp'));
+
+    mealSection('Almuerzo', '#0F6E56',
+      v('A_hora'), v('A_ctx'), v('A_que'), v('A_antes'), v('A_comm'),
+      getPills('pills-A'), 'Saciedad', getPills('sac-A'), v('A_desp'));
+
+    mealSection('Colaciones / snacks', '#D4841A',
+      v('C_hora'), v('C_ctx'), v('C_que'), null, v('C_comm'),
+      getPills('pills-C'), null, null, v('C_desp'));
+
+    mealSection('Cena', LAV,
+      v('CE_hora'), v('CE_ctx'), v('CE_que'), v('CE_antes'), v('CE_comm'),
+      getPills('pills-CE'), 'Saciedad', getPills('sac-CE'), v('CE_desp'));
+
+    // REFLEXION
+    checkPage(50);
+    doc.setFillColor(DARK);
+    doc.rect(M,y,2,6,'F');
+    setFont(true,11.5,DARK);
+    doc.text('Reflexion al final del dia',M+4,y+4.5);
+    y+=9; rule(y,'#e5e7eb'); y+=4;
+
+    addLabel('Comiste "porque estaba ahi" o "para no pensar"?');
+    addBody(v('r1'));
+    addLabel('Hubo hambre real que no atendiste?');
+    addBody(v('r2'));
+    addLabel('En que comida el entorno influyo mas?');
+    addBody(v('r3'));
+    addLabel('Tipo de hambre predominante');
+    addPills(getPills('pills-R'));
+    y+=3;
+
+    // DORSO CARD — UM
+    checkPage(28);
+    doc.setFillColor(AMB_BG);
+    doc.setDrawColor(AMB_BD);
+    doc.setLineWidth(0.5);
+    doc.rect(M,y,CW,24,'FD');
+    doc.setFillColor(AMB_BD);
+    doc.rect(M,y,CW,1.5,'F');
+    setFont(true,7.5,WHITE);
+    doc.text('PARA LLEVAR AL TALLER - BLOQUE 2',M+4,y+7);
+    setFont(false,10,DARK);
+    doc.text('Tres palabras que describen mi relacion con mi cuerpo:',M+4,y+14);
+    setFont(false,10,MUT);
+    doc.text(v('cuerpo')||'...',M+4,y+20);
+    y+=28;
+
+    // FOOTER
+    rule(y,'#e5e7eb'); y+=4;
+    setFont(false,7.5,MUT);
+    var foot='Registro personal  |  Comunicacion Nutricional  |  4. año Lic. en Nutricion — UM  |  Prof. Sandra Sartor';
+    var fw=doc.getTextWidth(foot);
+    doc.text(foot,(PW-fw)/2,y);
+
+    // SAVE
+    var fname='diario_alimentario_UM_'+(v('fecha')||'registro').replace(/[^a-zA-Z0-9]/g,'_')+'.pdf';
+    doc.save(fname);
+    btn.disabled=false;
+    btn.textContent='↓ Generar y descargar PDF';
+    st.textContent='PDF descargado correctamente.';
+    setTimeout(function(){st.textContent='';},4000);
+
+  }catch(e){
+    btn.disabled=false;
+    btn.textContent='↓ Generar y descargar PDF';
+    st.textContent='Error al generar el PDF. Intenta de nuevo.';
+    console.error(e);
+  }
+}
+
+// Open first meal by default
+tog('D');
+</script>
+
+</body>
+</html>
